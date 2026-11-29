@@ -92,7 +92,7 @@ def inference():
     if mode in ('Manual features','Excel autofill'):
         if mode=='Excel autofill':
             st.caption('Upload an .xlsx file to fill all 18 inputs. Choose a row, optionally edit its values, then run inference. Files are synthetic examples, not labelled attack traffic.')
-            for col,filename,label in zip(st.columns(2),['mmds_duration_count.xlsx','mmds_higher_counts.xlsx'],['Download Excel example 1','Download Excel example 2']):
+            for col,filename,label in zip(st.columns(2),['mmds_duration_count.xlsx','mmds_higher_counts.xlsx'],['Example 1: Bidirectional exchange','Example 2: High-packet-rate burst']):
                 col.download_button(label,(ROOT/'dashboard/data'/filename).read_bytes(),filename,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',on_click='ignore')
             upload=st.file_uploader('Excel feature file',type=['xlsx'],key='excel_features')
             if upload is None:

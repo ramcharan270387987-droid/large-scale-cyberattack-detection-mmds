@@ -1,0 +1,94 @@
+[
+  {
+    "filename": "mmds_duration_count.xlsx",
+    "scenario": "Bidirectional exchange",
+    "synthetic": true,
+    "ground_truth": null,
+    "values": {
+      "flow_duration": 2000000,
+      "tot_fwd_pkts": 24,
+      "tot_bwd_pkts": 20,
+      "totlen_fwd_pkts": 14400,
+      "totlen_bwd_pkts": 20000,
+      "pkt_len_mean": 781.8181818181819,
+      "pkt_len_std": 201.47448020372585,
+      "flow_iat_mean": 46511.62790697674,
+      "flow_iat_std": 12000,
+      "fwd_iat_mean": 78260.86956521739,
+      "bwd_iat_mean": 94736.84210526316,
+      "flow_pkts_s": 22.0,
+      "flow_byts_s": 17200.0,
+      "down_up_ratio": 0.8333333333333334,
+      "syn_flag_cnt": 2,
+      "ack_flag_cnt": 42,
+      "rst_flag_cnt": 1,
+      "fin_flag_cnt": 2
+    },
+    "predictions": [
+      {
+        "model": "B-logistic_regression",
+        "label": "ATTACK",
+        "threshold": 0.5,
+        "probability": 1.0
+      },
+      {
+        "model": "B-random_forest",
+        "label": "BENIGN",
+        "threshold": 0.5,
+        "probability": 0.3000094132471195
+      },
+      {
+        "model": "B-kmeans",
+        "label": "NOVEL",
+        "threshold": 16.67940564007534,
+        "squared_distance": 335.11297466643106
+      }
+    ]
+  },
+  {
+    "filename": "mmds_higher_counts.xlsx",
+    "scenario": "Short high-packet-rate burst",
+    "synthetic": true,
+    "ground_truth": null,
+    "values": {
+      "flow_duration": 500000,
+      "tot_fwd_pkts": 900,
+      "tot_bwd_pkts": 100,
+      "totlen_fwd_pkts": 54000,
+      "totlen_bwd_pkts": 12000,
+      "pkt_len_mean": 66,
+      "pkt_len_std": 18.009006755629926,
+      "flow_iat_mean": 500.5005005005005,
+      "flow_iat_std": 200,
+      "fwd_iat_mean": 500.5561735261401,
+      "bwd_iat_mean": 4040.40404040404,
+      "flow_pkts_s": 2000.0,
+      "flow_byts_s": 132000.0,
+      "down_up_ratio": 0.1111111111111111,
+      "syn_flag_cnt": 850,
+      "ack_flag_cnt": 100,
+      "rst_flag_cnt": 30,
+      "fin_flag_cnt": 2
+    },
+    "predictions": [
+      {
+        "model": "B-logistic_regression",
+        "label": "BENIGN",
+        "threshold": 0.5,
+        "probability": 0.0
+      },
+      {
+        "model": "B-random_forest",
+        "label": "BENIGN",
+        "threshold": 0.5,
+        "probability": 0.24891741300414366
+      },
+      {
+        "model": "B-kmeans",
+        "label": "NOVEL",
+        "threshold": 16.67940564007534,
+        "squared_distance": 2550.7132564135422
+      }
+    ]
+  }
+]

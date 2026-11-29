@@ -1,5 +1,5 @@
 """XLSX import contract and parity with the existing manual inference path."""
-import io, unittest
+import io, unittest, json
 from pathlib import Path
 from openpyxl import Workbook
 from src.interactive import inputs,evidence,portable
@@ -15,11 +15,19 @@ class ExcelAutofillTests(unittest.TestCase):
         for row in ([[0.]*18] if rows is None else rows):s.append(row)
         out=io.BytesIO();b.save(out);return out.getvalue()
     def test_examples_match_manual_predictions(self):
-        for filename,duration,fwd,bwd in [('mmds_duration_count.xlsx',1e6,10.,5.),('mmds_higher_counts.xlsx',2e6,100.,50.)]:
-            rows=inputs.parse_excel((ROOT/'dashboard/data'/filename).read_bytes(),self.features)
-            expected=dict.fromkeys(self.features,0.);expected.update(flow_duration=duration,tot_fwd_pkts=fwd,tot_bwd_pkts=bwd)
-            self.assertEqual(rows[0]['values'],expected)
-            self.assertEqual(portable.predict(self.model,rows[0]['values']),portable.predict(self.model,expected))
+        examples=json.loads((ROOT/'dashboard/data/excel_demo_results.json').read_text())
+        for example in examples:
+            rows=inputs.parse_excel((ROOT/'dashboard/data'/example['filename']).read_bytes(),self.features)
+            values=rows[0]['values'];expected=example['values']
+            self.assertEqual(list(values),self.features)
+            for name,value in values.items():
+                self.assertGreater(value,0)
+                self.assertAlmostEqual(value,expected[name],delta=max(1e-9,abs(value)*1e-12))
+            seconds=values['flow_duration']/1e6
+            self.assertAlmostEqual(values['flow_pkts_s'],(values['tot_fwd_pkts']+values['tot_bwd_pkts'])/seconds)
+            self.assertAlmostEqual(values['flow_byts_s'],(values['totlen_fwd_pkts']+values['totlen_bwd_pkts'])/seconds)
+            self.assertAlmostEqual(values['down_up_ratio'],values['tot_bwd_pkts']/values['tot_fwd_pkts'])
+            self.assertAlmostEqual(portable.predict(self.model,values)['probability'],portable.predict(self.model,expected)['probability'])
     def test_selected_rows_and_blanks_preserved(self):
         data=self.workbook(rows=[[None]+[0.]*17,[10.]*18]);rows=inputs.parse_excel(data,self.features)
         self.assertIsNone(rows[0]['values'][self.features[0]]);self.assertEqual(rows[1]['row_number'],2)
