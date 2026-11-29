@@ -54,3 +54,29 @@ def safe_csv(rows):
     def safe(v):return "'"+v if isinstance(v,str) and (v.lstrip().startswith(('=','+','-','@')) or v.startswith(('\t','\r','\n'))) else v
     writer.writerows({k:safe(v) for k,v in row.items()} for row in rows)
     return stream.getvalue().encode()
+
+
+def parse_excel(data,features,max_bytes=MAX_BYTES,max_rows=MAX_ROWS):
+    """Read bounded XLSX feature rows without evaluating formulas or following links."""
+    import zipfile
+    from openpyxl import load_workbook
+    from openpyxl.utils.exceptions import InvalidFileException
+    from xml.etree.ElementTree import ParseError
+    if len(data)>max_bytes:raise ValueError('Excel file exceeds 1 MiB upload limit')
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            if sum(item.file_size for item in archive.infolist())>10*1024*1024:
+                raise ValueError('Excel workbook exceeds expanded size limit')
+        book=load_workbook(io.BytesIO(data),read_only=True,data_only=False,keep_links=False)
+    except (zipfile.BadZipFile,InvalidFileException,ParseError,KeyError,OSError,TypeError) as exc:
+        raise ValueError('Expected a valid .xlsx workbook') from exc
+    try:
+        sheet=book['Features'] if 'Features' in book.sheetnames else book.active
+        if sheet.max_column!=len(features):raise ValueError('Excel requires exactly the 18 feature columns')
+        if sheet.max_row>max_rows+1:raise ValueError('Excel exceeds 500 row batch limit')
+        stream=io.StringIO(newline='');writer=csv.writer(stream)
+        for row in sheet.iter_rows(values_only=True):
+            writer.writerow(['' if value is None else value for value in row])
+        # Shared schema, numeric-domain and aligned row diagnostics with CSV uploads.
+        return parse_csv(stream.getvalue().encode(),features,max_bytes=10*1024*1024,max_rows=max_rows)
+    finally:book.close()

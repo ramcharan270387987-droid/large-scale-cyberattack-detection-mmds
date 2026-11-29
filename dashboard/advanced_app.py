@@ -82,23 +82,47 @@ def show_prediction(model,result,values):
     if outside:st.warning('Outside archived source-training min/max: '+', '.join(outside)+'. Reference ranges are descriptive and do not establish deployment validity.')
 def inference():
     st.header('Interactive inference')
-    research_style.guide('1. Choose a model   /   2. Enter manual features or select a CSV batch   /   3. Run inference and review the result')
+    research_style.guide('1. Choose a model   /   2. Upload Excel, enter features or select a CSV batch   /   3. Run inference and review the result')
     registry=evidence.models();entry=st.selectbox('Executable model',registry,format_func=lambda x:x['kind']+' · '+x['id'])
     st.caption('Only archived LR,RF and K-Means are executable. Hybrid,multiclass/open-set and tree SHAP remain research-only.')
     try:model=portable.verify(ROOT/entry['artifact'],entry['sha256'])
     except (OSError,ValueError,KeyError):st.error('Model unavailable or checksum invalid. Inference is disabled; no fallback prediction.');return
     st.caption('Verified portable artifact SHA256 '+entry['sha256'][:16]+' · '+entry['source_version'])
-    mode=st.radio('Input mode',['Manual features','CSV batch'])
-    if mode=='Manual features':
-        preset=st.selectbox('Synthetic demonstration preset',['Missing values','Zero vector','Duration/count fixture'])
-        st.info('Synthetic numeric fixtures are not captured traffic and need not be physically consistent. Blank values use stored training medians. Allowed finite domain:0to1e12.')
-        base={n:None if preset=='Missing values' else 0. for n in model['features']}
-        if preset=='Duration/count fixture':base.update(flow_duration=1000000.,tot_fwd_pkts=10.,tot_bwd_pkts=5.)
-        with st.form('manual_'+model['id']+'_'+preset):
-            cols=st.columns(3);raw={}
-            for i,name in enumerate(model['features']):
-                unit='microseconds' if name=='flow_duration' else 'packets' if name in ('tot_fwd_pkts','tot_bwd_pkts') else 'source-registry scalar; extractor-specific'
-                raw[name]=cols[i%3].text_input(name,value='' if base[name] is None else str(base[name]),help=name.replace('_',' ')+' · '+unit)
+    mode=st.radio('Input mode',['Excel autofill','Manual features','CSV batch'])
+    if mode in ('Manual features','Excel autofill'):
+        if mode=='Excel autofill':
+            st.caption('Upload an .xlsx file to fill all 18 inputs. Choose a row, optionally edit its values, then run inference. Files are synthetic examples, not labelled attack traffic.')
+            for col,filename,label in zip(st.columns(2),['mmds_duration_count.xlsx','mmds_higher_counts.xlsx'],['Download Excel example 1','Download Excel example 2']):
+                col.download_button(label,(ROOT/'dashboard/data'/filename).read_bytes(),filename,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',on_click='ignore')
+            upload=st.file_uploader('Excel feature file',type=['xlsx'],key='excel_features')
+            if upload is None:
+                st.info('Download an example above and upload it here; no need to type the 18 features individually.')
+                return
+            data=upload.getvalue()
+            try:rows=inputs.parse_excel(data,model['features'])
+            except ValueError as exc:st.error(str(exc));return
+            invalid=[{k:r[k] for k in ('row_number','error')} for r in rows if r['status']=='invalid']
+            if invalid:
+                st.warning('Some rows have invalid values and cannot be selected. Correct them in Excel and upload again.')
+                st.dataframe(pd.DataFrame(invalid),hide_index=True,width='stretch')
+            valid=[r for r in rows if r['status']=='valid']
+            if not valid:st.error('No valid feature rows found. Use numeric values or blanks; formulas are not supported.');return
+            row_number=st.selectbox('Excel row to load',[r['row_number'] for r in valid],format_func=lambda n:'Data row '+str(n))
+            base=next(r['values'] for r in valid if r['row_number']==row_number)
+            preset='excel_'+hashlib.sha256(data).hexdigest()+'_'+str(row_number)
+            st.success('Excel values loaded. Expand the fields if you want to check or edit them, then click Run inference.')
+        else:
+            preset=st.selectbox('Synthetic demonstration preset',['Missing values','Zero vector','Duration/count fixture'])
+            base={n:None if preset=='Missing values' else 0. for n in model['features']}
+            if preset=='Duration/count fixture':base.update(flow_duration=1000000.,tot_fwd_pkts=10.,tot_bwd_pkts=5.)
+        st.info('Blank values use stored training medians. Allowed values: finite numbers from 0 to 1e12. Excel files must use the exact ordered feature headers, at most 1 MiB and 500 data rows; formulas are not evaluated.')
+        form_id='manual_'+model['id']+'_'+preset
+        with st.form(form_id):
+            with st.expander('Review or edit the 18 input features',expanded=mode=='Manual features'):
+                cols=st.columns(3);raw={}
+                for i,name in enumerate(model['features']):
+                    unit='microseconds' if name=='flow_duration' else 'packets' if name in ('tot_fwd_pkts','tot_bwd_pkts') else 'source-registry scalar; extractor-specific'
+                    raw[name]=cols[i%3].text_input(name,value='' if base[name] is None else str(base[name]),key=form_id+'_'+name,help=name.replace('_',' ')+' · '+unit)
             execute=st.form_submit_button('Run inference')
         if execute:
             try:values=inputs.parse_values(raw,model['features']);show_prediction(model,portable.predict(model,values),values)
