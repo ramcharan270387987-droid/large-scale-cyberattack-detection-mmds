@@ -9,12 +9,8 @@ from dashboard import research_style
 ROOT=Path(__file__).resolve().parents[1]
 DEMO_WORKSPACES = (
     'Executive overview',
-    'Supervised & hybrid',
     'Interactive inference',
-    'Clustering & novelty',
-    'Frequent & emerging patterns',
     'Historical replay',
-    'External validation & scalability',
 )
 FILTERS=('dataset','protocol','evaluation_protocol','scenario','sensitivity','operating','source_day','day','family','attack_family','policy','model','detector','window','support','minimum_support','workers','workload','matrix','configuration')
 NOTES={
@@ -35,15 +31,12 @@ def overview():
     audit=json.loads((ROOT/'reports/phase14_14B/external_audit.json').read_text());d=json.loads((ROOT/'reports/phase14_14D/receipt.json').read_text());e=json.loads((ROOT/'reports/phase14_14E/receipt.json').read_text())
     cols=st.columns(3);cols[0].metric('Source flows',f"{d['source']['rows']:,}");cols[1].metric('External eligible flows',f"{audit['eligible_rows']:,}");cols[2].metric('Optimization measurements',e['measured_runs'])
     st.subheader('Start exploring')
-    destinations=[('01 / PREDICT','Try a model','Enter flow features or upload a CSV to compute a prediction.','Interactive inference','Open inference'),('02 / EVALUATE','Compare the results','Review recall, false positives and the effect of evaluation design.','Supervised & hybrid','Explore models'),('03 / REPLAY','Follow historical traffic','Inspect archived capture batches and their detection evidence.','Historical replay','Open replay')]
-    for col,(number,title,description,destination,button) in zip(st.columns(3),destinations):
+    destinations=[('01 / PREDICT','Try a model','Upload Excel, enter features or upload a CSV to compute a prediction.','Interactive inference','Open inference'),('02 / REPLAY','Follow historical traffic','Inspect archived capture batches and their detection evidence.','Historical replay','Open replay')]
+    for col,(number,title,description,destination,button) in zip(st.columns(len(destinations)),destinations):
         with col:
             research_style.tile(number,title,description)
             st.button(button,key='overview_'+destination,on_click=open_workspace,args=(destination,),width='stretch')
     st.warning('Historical source models generalize weakly across captures/datasets. Model scores do not guarantee maliciousness or safety.')
-    st.subheader('External validation snapshot')
-    st.caption('First 12 archived comparison rows. Source population and benchmark counts come from accepted Phase 14 receipts. Use External validation & scalability for the full evidence.')
-    st.dataframe(pd.read_csv(ROOT/'reports/phase14_external_model_comparison.csv')[['model','evaluation_protocol','sensitivity','operating','rows','recall','fpr']].head(12),hide_index=True,width='stretch')
 def research(group):
     st.header(group);st.info(NOTES.get(group,'Audit counts, original labels and capture populations retain their original evidence definitions.'))
     if group=='Dataset intelligence & SQL':
@@ -76,7 +69,7 @@ def show_prediction(model,result,values):
         contributions=result['contributions'];frame=pd.DataFrame({'feature':model['features'],'contribution':contributions});st.subheader('Exact prediction explanation');st.dataframe(frame,hide_index=True,width='stretch');st.bar_chart(frame.set_index('feature'))
         reconstruction=result.get('baseline',0.)+math.fsum(contributions);expected=result.get('logit',result.get('squared_distance'));assert math.isclose(reconstruction,expected,rel_tol=1e-8,abs_tol=1e-8)
         st.caption(f"Output space: {result['output_space']} · Baseline/intercept: {result.get('baseline',0.):.10g} · Reconstructed output: {reconstruction:.10g}")
-    else:st.info('This forest has no validated local tree SHAP. Its archived native global importance is available in Explainable AI; it does not explain this specific prediction.')
+    else:st.info('This forest has no validated local tree SHAP. Its archived native global importance remains in the research reports; it does not explain this specific prediction.')
     ranges=json.loads((ROOT/'reports/phase13_permutation/feature_distributions.json').read_text());bounds={r['feature']:r['quantiles'] for r in ranges if r['protocol']=='B' and r['role']=='training_reference'}
     outside=[name for name,value in values.items() if value is not None and name in bounds and not bounds[name][0]<=value<=bounds[name][-1]]
     if outside:st.warning('Outside archived source-training min/max: '+', '.join(outside)+'. Reference ranges are descriptive and do not establish deployment validity.')
@@ -178,12 +171,8 @@ def workspace_menu():
         st.session_state['workspace']=DEMO_WORKSPACES[0]
     items=(
         ('Executive overview','Overview',':material/dashboard:'),
-        ('Supervised & hybrid','Model evaluation',':material/analytics:'),
         ('Interactive inference','Interactive inference',':material/bolt:'),
-        ('Clustering & novelty','Clustering & novelty',':material/hub:'),
-        ('Frequent & emerging patterns','Attack patterns',':material/account_tree:'),
         ('Historical replay','Historical replay',':material/history:'),
-        ('External validation & scalability','Validation & scalability',':material/fact_check:'),
     )
     with st.sidebar.container(key='workspace-menu'):
         st.markdown('<div class="mmds-nav-heading">WORKSPACE</div>',unsafe_allow_html=True)
@@ -205,9 +194,8 @@ def main():
         if page=='Executive overview':overview()
         elif page=='Interactive inference':inference()
         elif page=='Historical replay':replay()
-        else:research(page)
     except (OSError,ValueError,KeyError) as exc:st.error('Evidence unavailable: '+str(exc))
 if __name__=='__main__':
     # Explicit navigation disables automatic discovery of the legacy pages/
-    # directory. The evaluator uses only the seven workspaces above.
+    # directory. The evaluator uses only the three workspaces above.
     st.navigation([st.Page(main,title='MMDS Advanced Research',default=True)],position='hidden').run()

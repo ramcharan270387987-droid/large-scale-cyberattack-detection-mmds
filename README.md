@@ -1,3 +1,7 @@
+## Current dashboard navigation
+
+The evaluator dashboard (`dashboard/advanced_app.py`) exposes only **Overview**, **Interactive inference** (manual input, Excel autofill and CSV batch), and **Historical replay**. Removed workspace selections reset to Overview. Research artifacts remain available in the repository.
+
 ## Final academic submission — Phase 16
 
 The [submission index](deliverables/final_submission/README.md) links the actual report, IEEE paper, presentation, viva materials, evidence tables and architecture figures. See [reproducibility and local startup](deliverables/final_submission/REPRODUCIBILITY.md) and the [separate Streamlit Cloud guide](deliverables/final_submission/STREAMLIT_CLOUD_DEPLOYMENT.md). Public deployment is not part of the completed submission work. Final acceptance evidence is under reports/phase16_validation.
