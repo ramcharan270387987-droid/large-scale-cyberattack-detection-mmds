@@ -149,7 +149,6 @@ def replay():
     windows=pd.read_csv(ROOT/'reports/phase6_window_metrics.csv');window=windows[(windows.source_day==day)&(windows.window_hour==row.window_hour)&windows.scope.eq('intraday')]
     if not window.empty:
         st.subheader('Archived detection and novelty summary');w=window.iloc[0];st.dataframe(pd.DataFrame(json.loads(w.classifier_metrics)).T,width='stretch');st.json(json.loads(w.novelty_metrics));st.caption('Mean squared novelty distance: '+str(w.mean_distance))
-    adaptive=pd.read_csv(ROOT/'reports/phase12_prequential_metrics.csv');st.caption('Separate Phase12adaptive experiment; these model versions were not issued by the Phase6replay.');st.dataframe(adaptive[adaptive.day==day][['policy','day','model','threshold_bin','recall','fpr']],hide_index=True,width='stretch')
 def provenance():
     st.header('Evidence & reproducibility')
     try:revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True,stderr=subprocess.DEVNULL).strip()
