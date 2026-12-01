@@ -1,0 +1,84 @@
+{
+  "schema": "phase13-v1",
+  "complete": true,
+  "protocol_commit": "98e18753783665fd9b3a0805a623047d3af01ede",
+  "starting_checkpoint": "be53a63b7f8f330c3561efcdf73f2501d66ccac7",
+  "focused_tests": {
+    "passed": 12,
+    "spark": "4.3.0"
+  },
+  "submitted_source_sha256": "4458efc84faa813c776f0c324202427e12c489d25ac925f0f00e8d956122ffd0",
+  "pending": [],
+  "stages": {
+    "supervised": {
+      "kernel_version": 1,
+      "worker_status": "COMPLETE",
+      "status": "validated",
+      "private_cpu": true,
+      "completion_marker": "PHASE13 archived supervised explanations complete",
+      "log_sha256": "f73880bc576ff26a7c5cb0a8fbe7c67ca6cbdf1282860e6bc33d5dae2ba42645",
+      "log_events": 546,
+      "last_log_seconds": 568.76273629,
+      "submitted_source_sha256": "4458efc84faa813c776f0c324202427e12c489d25ac925f0f00e8d956122ffd0",
+      "artifacts": {
+        "reports/phase13_supervised/receipt.json": "08e128d13a4c9a033237c5fde31ccdebaee752e179ea3aaa90018d6ec2b060f7",
+        "reports/phase13_supervised/explanations.json": "044cfbb7f4ffa8013a58858326252a7371abdc177eeca2c55eae8911d10deafd"
+      }
+    },
+    "permutation": {
+      "kernel_version": 2,
+      "worker_status": "COMPLETE",
+      "status": "validated",
+      "private_cpu": true,
+      "completion_marker": "PHASE13 permutation complete",
+      "log_sha256": "e31bd33ac21b6f774c7ff9ea466947a3c6c2e87b5740a49e7ad57ceb0fd1d7e1",
+      "log_events": 738,
+      "last_log_seconds": 659.485663101,
+      "submitted_source_sha256": "e1cb508e580c6a9653a2492478c27b2a32e145a057aeaec67489ab48d0418e62",
+      "artifacts": {
+        "reports/phase13_permutation/permutation.json": "5103b6f5ae0b5f4389b7f0566b523347ea1f119a553a9bd7617193b2446c2dae",
+        "reports/phase13_permutation/model_metadata.json": "3ca1116a6bcfa4651a4f9235423bca0fe6af3fb26c47158be2ec7ce687c9050c",
+        "reports/phase13_permutation/receipt.json": "939c859f409a3c730e805bc29494f0de2a83519a7f7c6db2cbfca8bc0257b543",
+        "reports/phase13_permutation/feature_distributions.json": "af356e8f588488d9090c41b6f4586309553fb115e8a90f15927ec76df5b62d33"
+      }
+    },
+    "components": {
+      "kernel_version": 3,
+      "worker_status": "COMPLETE",
+      "status": "validated",
+      "private_cpu": true,
+      "completion_marker": "PHASE13 components complete",
+      "log_sha256": "73df89d704b4d511de5acd3e139a906fa661e35757e22f235517aa592be78f47",
+      "log_events": 871,
+      "last_log_seconds": 921.591409117,
+      "submitted_source_sha256": "8149ceaaea8d189e5abc66c58c10153298bb6144811c5f750fa6aaafe4cd6c31",
+      "artifacts": {
+        "reports/phase13_components/shap_compatibility.json": "2ae865731473bd8ac0913d9fa2b82313a245332e4111250afd69863bda5b7937",
+        "reports/phase13_components/receipt.json": "bc26101a99cd0647bd14145097d309f2b67797344b2c178533432c67b6b9d29d",
+        "reports/phase13_components/components.json": "1a26fea48bf5bb05964180271ed4d50075f68857e1e24bfa5d8cb63d40f5022c",
+        "reports/phase13_components/linear_shap_stability.json": "9f8bbbd7b4c51c68e3ff3c6356ea59f63d57cae94eb2e3be3870a374f26e9ced"
+      }
+    },
+    "diagnostics": {
+      "kernel_version": 4,
+      "worker_status": "COMPLETE",
+      "status": "validated",
+      "private_cpu": true,
+      "completion_marker": "PHASE13 diagnostics complete",
+      "log_sha256": "01fe0705eabdec918a7736e0e524aae19136b1f40ce82cc6f2b32f659a9fc80b",
+      "log_events": 730,
+      "last_log_seconds": 633.544444407,
+      "submitted_source_sha256": "67649fcf543a4c52bb5cc368919afa6217c8c7e8cd9d1e3ff9ca43fd6d8d47ee",
+      "artifacts": {
+        "reports/phase13_diagnostics/distribution_shift.json": "780010b3e30fd73ee584d5bc737e1e2a68d3f7a0dc4f63e5b00019cea7c8fee6",
+        "reports/phase13_diagnostics/receipt.json": "7b61742b656e7c2395aefeebd95a19cc71c761753da1a41c5152823eee69e2d3",
+        "reports/phase13_diagnostics/error_support.json": "c863a5d145774a68ce476dd100c589d58d68f3817c77c04a2e79bdbdf51ec303",
+        "reports/phase13_diagnostics/error_cases.json": "b0addb5b35062276e140c0cfe9b7b2a0ac996d1f08569bbccf28ea3b8299f4d5",
+        "reports/phase13_diagnostics/adaptive_reference_probes.json": "03dd5c202e094ece4886ca456064dbc010fec6a7053580889aa3aed0e5cf8433"
+      }
+    }
+  },
+  "verdict": "READY FOR PHASE 14",
+  "acceptance": "reports/phase13_validation/acceptance.json",
+  "report": "reports/phase13_research_report.md"
+}
